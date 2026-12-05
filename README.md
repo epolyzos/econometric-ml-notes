@@ -1,48 +1,73 @@
-# Econometric Modeling and Machine Learning – Raw Data Repository
+# Econometric Methods and Machine Learning for Finance and Economics: Data
 
-This repository contains **raw datasets** for the project *Econometric Modeling and Machine Learning with R for Applied Forecasting* by **Efstathios Polyzos**.  
-The data is made openly available for research and teaching purposes.
-
----
+This repository accompanies the book *Econometric Methods and Machine Learning for Finance and Economics* by Efstathios Polyzos (World Scientific, Lecture Notes in Economic Policy, forthcoming). It provides the datasets used in the worked examples. The R code for each chapter will be added as it is released.
 
 ## Contents
 
-- `data/` – Raw datasets in CSV or other formats.  
-- `README.md` – Description of repository and datasets.  
-- `LICENSE` – GNU General Public License v3 (GPLv3).  
+- `data/countries_dataset.csv`: annual macroeconomic panel
+- `data/financial_timeseries.csv`: daily financial time series
+- `CITATION.cff`: citation metadata
+- `LICENSE`: licence terms
 
----
+## Loading the data in R
 
-## License
+The examples in the book read the data directly from GitHub, so no local paths are needed:
 
-This repository is licensed under the **GNU General Public License v3 (GPLv3)**.  
-You are free to use, share, and adapt the data, provided any derivative works are distributed under the same license.  
-See the [LICENSE](LICENSE) file for details.
+```r
+library(data.table)
 
----
+base_url  <- "https://raw.githubusercontent.com/epolyzos/econometric-ml-notes/main/data/"
+countries <- fread(paste0(base_url, "countries_dataset.csv"))
+financial <- fread(paste0(base_url, "financial_timeseries.csv"))
+```
+
+## Data dictionary
+
+### countries_dataset.csv
+
+Unbalanced annual panel of 70 advanced and emerging economies in Europe, the Americas, Asia, Oceania and Africa, 1970 to 2025. All series come from the World Bank World Development Indicators (WDI), so units are consistent across countries. Coverage varies by country and variable.
+
+| Variable | Description | WDI code |
+|----------|-------------|----------|
+| `country_code` | ISO 3166-1 alpha-2 country code | |
+| `country` | Country name | |
+| `year` | Calendar year | |
+| `nominal_gdp` | GDP at current prices, local currency units | NY.GDP.MKTP.CN |
+| `real_gdp` | GDP at constant prices, local currency units | NY.GDP.MKTP.KN |
+| `cpi` | Consumer price index, 2010 = 100 | FP.CPI.TOTL |
+| `population` | Total population, persons | SP.POP.TOTL |
+
+### financial_timeseries.csv
+
+Daily data for four cryptocurrencies (BTC-USD, ETH-USD, SOL-USD, XRP-USD) and four US equities and ETFs (SPY, NVDA, PLTR, SNOW), from January 2018 to December 2025. Cryptocurrencies trade every calendar day and equities on US trading days only. Later listings (SOL-USD, PLTR, SNOW) start at their first available date. Prices and volumes are downloaded from Yahoo Finance using `tidyquant`.
+
+| Variable | Description |
+|----------|-------------|
+| `symbol` | Ticker |
+| `date` | Trading date |
+| `open`, `high`, `low`, `close` | Daily prices in US dollars |
+| `volume` | Daily trading volume |
+| `adjusted` | Closing price adjusted for splits and dividends |
+| `asset_class` | Crypto or Stock |
+| `year`, `month`, `weekday` | Calendar variables derived from `date` |
+| `log_price` | Natural logarithm of `adjusted` |
+| `log_volume` | Natural logarithm of `volume` plus one |
+| `return` | Daily log return, the first difference of `log_price` |
+| `abs_return` | Absolute value of `return` |
+| `vix` | CBOE Volatility Index close; missing on days when US markets are closed |
+| `fomc_day` | 1 on scheduled FOMC policy announcement days, 0 otherwise |
+
+## Licence
+
+The datasets are released under the Creative Commons Attribution 4.0 International licence (CC BY 4.0); see [LICENSE](LICENSE). WDI data are published by the World Bank under CC BY 4.0. Market data remain subject to their providers' terms of use.
 
 ## Citation
 
-If you use this repository in your research or teaching, please cite as:
-Polyzos, Efstathios (2025). Raw Data for Econometric Modeling and Machine Learning Lecture Notes. GitHub. https://github.com/epolyzos/econometric-ml-notes
+If you use these data, please cite the book:
 
-
----
-
-## Data Dictionary
-
-| File name            | Description                             | Variables included               | Notes |
-|----------------------|-----------------------------------------|----------------------------------|-------|
-| `global_economy.csv` | Panel data on GDP, CPI, trade, etc.     | Country, Year, GDP, CPI, Trade…  | Extracted from World Bank WDI |
-| `financial_timeseries.csv` | Daily financial time series for selected cryptocurrencies and stocks with calendar variables and returns. | symbol, asset_class, date, year, month, weekday, open, high, low, close, volume, adjusted, log_price, log_volume, return, abs_return | Downloaded from Yahoo Finance using `tidyquant`; used for examples of seasonality in financial time series. |
-| `…`                  |                                         |                                  |       |
-
-
----
+Polyzos, E. (forthcoming). *Econometric Methods and Machine Learning for Finance and Economics*. Lecture Notes in Economic Policy. World Scientific. Data available at https://github.com/epolyzos/econometric-ml-notes
 
 ## Contact
 
-**Efstathios Polyzos**  
-Associate Professor of Finance  
-Zayed University, UAE  
-Email: Efstathios.Polyzos@zu.ac.ae  
+Efstathios Polyzos, Associate Professor of Finance, Zayed University, UAE
+Efstathios.Polyzos@zu.ac.ae
