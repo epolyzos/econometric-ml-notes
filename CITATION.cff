@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use these data, please cite the book."
+title: "Econometric Methods and Machine Learning for Finance and Economics: Data"
+type: dataset
+authors:
+  - family-names: Polyzos
+    given-names: Efstathios
+    orcid: "https://orcid.org/0000-0002-4317-1809"
+    affiliation: "Zayed University"
+repository-code: "https://github.com/epolyzos/econometric-ml-notes"
+license: CC-BY-4.0
+keywords:
+  - econometrics
+  - machine learning
+  - finance
+  - economics
+  - forecasting
+preferred-citation:
+  type: book
+  title: "Econometric Methods and Machine Learning for Finance and Economics"
+  authors:
+    - family-names: Polyzos
+      given-names: Efstathios
+      orcid: "https://orcid.org/0000-0002-4317-1809"
+  publisher:
+    name: "World Scientific"
+  collection-title: "Lecture Notes in Economic Policy"
