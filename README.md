@@ -1,11 +1,12 @@
-# Econometric Methods and Machine Learning for Finance and Economics: Data
+# Econometric Methods and Machine Learning for Finance and Economics: Data and Code
 
-This repository accompanies the book *Econometric Methods and Machine Learning for Finance and Economics* by Efstathios Polyzos (World Scientific, Lecture Notes in Economic Policy, forthcoming). It provides the datasets used in the worked examples. The R code for each chapter will be added as it is released.
+This repository accompanies the book *Econometric Methods and Machine Learning for Finance and Economics* by Efstathios Polyzos (World Scientific, Lecture Notes in Economic Policy, forthcoming). It provides the datasets used in the worked examples and the R code that produces the figures in the book. The R code for each chapter will be added as it is released.
 
 ## Contents
 
 - `data/countries_dataset.csv`: annual macroeconomic panel
 - `data/financial_timeseries.csv`: daily financial time series
+- `figures/`: R code for every figure produced in R, one script per chapter
 - `CITATION.cff`: citation metadata
 - `LICENSE`: licence terms
 
@@ -20,6 +21,17 @@ base_url  <- "https://raw.githubusercontent.com/epolyzos/econometric-ml-notes/ma
 countries <- fread(paste0(base_url, "countries_dataset.csv"))
 financial <- fread(paste0(base_url, "financial_timeseries.csv"))
 ```
+
+## Reproducing the figures
+
+The `figures` folder contains one script per chapter (`ch01_figures.R`, `ch02_figures.R` and so on) and a shared style file (`_book_theme.R`). Each script reads the data from this repository, so no local data files are needed. To reproduce the figures:
+
+1. Download the `figures` folder and set it as the working directory in R (in RStudio: Session > Set Working Directory > To Source File Location).
+2. Run the script for the chapter you need.
+
+Each figure is written to a `Figures` subfolder as a PDF and a PNG. The scripts use `ggplot2` and `patchwork`, together with the packages used in the relevant chapter, such as `forecast`, `tidysynth`, `ISLR2`, `class`, `xgboost`, `glmnet`, `BMS` and `ggthemes`. A chapter script that is run on its own downloads the style file from this repository if no local copy is present.
+
+The code in the book produces the same results with default styling; the scripts here add the common style used in print. Schematic diagrams that do not depend on data are not included.
 
 ## Data dictionary
 
