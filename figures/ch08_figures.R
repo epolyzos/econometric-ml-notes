@@ -4,8 +4,6 @@
 #
 #  Run with the working directory set to the folder containing this
 #  script.  Figures are written to the Figures subfolder.
-#  The tree diagrams of Sections 8.3 and 8.4 are produced by the
-#  chapter code with rpart.plot and are not restyled here.
 ##################################################
 
 # Clear workspace
@@ -16,6 +14,8 @@ library(dplyr)
 library(tibble)
 library(ggplot2)
 library(ISLR2)
+library(rpart)
+library(rpart.plot)
 library(xgboost)
 
 # Book figure style (local copy if present, otherwise from the repository)
@@ -27,12 +27,45 @@ if (file.exists("_book_theme.R")) {
 
 
 ##################################################
+#  fig:default-classification-tree  (Section 8.4)
+#  fig:pruned-default-classification-tree  (Section 8.4)
+#  Classification trees for credit default, before and after pruning
+##################################################
+
+data("Default")
+
+# Trees exactly as in Section 8.4
+set.seed(123)
+tree_fit <- rpart(default ~ balance + income + student,
+                  data = Default,
+                  method = "class",
+                  control = rpart.control(cp = 0.001))
+
+best_cp     <- tree_fit$cptable[which.min(tree_fit$cptable[, "xerror"]), "CP"]
+tree_pruned <- prune(tree_fit, cp = best_cp)
+
+# Box colours run from light blue-grey (no default) to sand (default);
+# every box also states its class, so the colours are not needed to read it
+draw_tree <- function(tree, cex = NULL) {
+  function() {
+    rpart.plot(tree, type = 2, extra = 104,
+               box.palette = c("#DCE4EC", book_cols[["sand"]]),
+               shadow.col = 0, branch.col = book_cols[["ink"]],
+               split.col = book_cols[["ink"]], col = book_cols[["ink"]],
+               split.font = 1, family = book_font, cex = cex,
+               branch.lwd = 0.8, border.col = book_cols[["mid"]])
+  }
+}
+
+save_book_base(draw_tree(tree_fit), "ch08_tree", width = "wide", height = 3.6)
+save_book_base(draw_tree(tree_pruned), "ch08_tree_pruned", width = 0.75 * 6.5, height = 2.6)
+
+
+##################################################
 #  fig:ch08_partial_dependence  (Section 8.7)
 #  Partial dependence of the predicted probability of default on
 #  credit card balance, from the xgboost model of Section 8.6
 ##################################################
-
-data("Default")
 
 # Boosting model exactly as in Section 8.6
 default_data <- Default %>%
