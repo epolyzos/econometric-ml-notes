@@ -61,6 +61,81 @@ save_book_fig(p, "ch04_nvda_price_returns", height = 3.6)
 
 
 ##################################################
+#  fig:ch04_stl_volume  (Section 4.2)
+#  STL decomposition of cryptocurrency log volume with a weekly period:
+#  (a) series and trend, (b) weekly seasonal component, (c) remainder
+##################################################
+
+# Select one cryptocurrency, as in Section 4.2
+crypto_symbol <- myData %>%
+  filter(asset_class == "Crypto") %>%
+  distinct(symbol) %>%
+  slice(1) %>%
+  pull(symbol)
+
+crypto_one <- myData %>%
+  filter(symbol == crypto_symbol) %>%
+  arrange(date)
+
+# Weekly period (7 days) since cryptocurrencies trade every day
+vol_ts  <- ts(crypto_one$log_volume, frequency = 7)
+vol_stl <- stl(vol_ts, s.window = "periodic")
+
+stl_df <- tibble(date      = as.Date(crypto_one$date),
+                 weekday   = factor(weekdays(as.Date(crypto_one$date), abbreviate = TRUE),
+                                    levels = c("Mon", "Tue", "Wed", "Thu",
+                                               "Fri", "Sat", "Sun")),
+                 observed  = as.numeric(vol_ts),
+                 trend     = as.numeric(vol_stl$time.series[, "trend"]),
+                 seasonal  = as.numeric(vol_stl$time.series[, "seasonal"]),
+                 remainder = as.numeric(vol_stl$time.series[, "remainder"]))
+
+# With a periodic seasonal window the weekly pattern is the same every
+# week, so it can be shown once, by day of the week
+weekly <- stl_df %>%
+  summarise(seasonal = mean(seasonal), .by = weekday) %>%
+  arrange(weekday)
+
+p_trend <- ggplot(stl_df, aes(x = date)) +
+  geom_line(aes(y = observed, colour = "Log volume", linewidth = "Log volume")) +
+  geom_line(aes(y = trend, colour = "Trend", linewidth = "Trend")) +
+  scale_colour_manual(values = c("Log volume" = book_cols[["light"]],
+                                 "Trend" = book_cols[["navy"]])) +
+  scale_linewidth_manual(values = c("Log volume" = book_lw[["thin"]],
+                                    "Trend" = book_lw[["main"]]),
+                         guide = "none") +
+  guides(colour = guide_legend(override.aes = list(linewidth = c(book_lw[["thin"]],
+                                                                 book_lw[["main"]])))) +
+  labs(title = panel_title("a", paste(crypto_symbol, "log volume and trend")),
+       x = NULL, y = "Log volume") +
+  theme_book() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.02, 0.98),
+        legend.justification = c(0, 1),
+        legend.direction = "vertical")
+
+p_season <- ggplot(weekly, aes(x = weekday, y = seasonal)) +
+  geom_hline(yintercept = 0, colour = book_cols[["ink"]],
+             linewidth = book_lw[["thin"]]) +
+  geom_col(fill = book_cols[["navy"]], width = 0.6) +
+  scale_y_continuous(labels = book_labels) +
+  labs(title = panel_title("b", "Weekly seasonal component"),
+       x = NULL, y = "Effect on log volume") +
+  theme_book()
+
+p_rem <- ggplot(stl_df, aes(x = date, y = remainder)) +
+  geom_hline(yintercept = 0, colour = book_cols[["light"]],
+             linewidth = book_lw[["thin"]]) +
+  geom_line(colour = book_cols[["ink"]], linewidth = 0.2) +
+  scale_y_continuous(labels = book_labels) +
+  labs(title = panel_title("c", "Remainder"), x = "Date", y = "Remainder") +
+  theme_book()
+
+p <- p_trend / p_season / p_rem
+save_book_fig(p, "ch04_stl_volume", height = 5.0)
+
+
+##################################################
 #  fig:ch04_nvda_acf  (Section 4.4)
 #  (a) ACF of returns, (b) PACF of returns, (c) ACF of absolute returns,
 #  with the approximate 95% significance bounds
