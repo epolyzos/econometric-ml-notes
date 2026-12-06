@@ -29,7 +29,7 @@ The `figures` folder contains one script per chapter (`ch01_figures.R`, `ch02_fi
 1. Download the `figures` folder and set it as the working directory in R (in RStudio: Session > Set Working Directory > To Source File Location).
 2. Run the script for the chapter you need.
 
-Each figure is written to a `Figures` subfolder as a PDF and a PNG. The scripts use `ggplot2` and `patchwork`, together with the packages used in the relevant chapter, such as `forecast`, `tidysynth`, `ISLR2`, `class`, `xgboost`, `glmnet`, `BMS` and `ggthemes`. A chapter script that is run on its own downloads the style file from this repository if no local copy is present.
+Each figure is written to a `Figures` subfolder as a PDF and a PNG. The scripts use `ggplot2` and `patchwork`, together with the packages used in the relevant chapter, such as `forecast`, `tidysynth`, `rdrobust`, `pROC`, `ISLR2`, `class`, `rpart.plot`, `xgboost`, `glmnet`, `BMS` and `ggthemes`. A chapter script that is run on its own downloads the style file from this repository if no local copy is present.
 
 The code in the book produces the same results with default styling; the scripts here add the common style used in print. Schematic diagrams that do not depend on data are not included.
 
