@@ -111,3 +111,33 @@ save_book_fig <- function(plot, name, width = "narrow", height = 2.4,
 
   invisible(file.path(fig_dir, paste0(name, ".pdf")))
 }
+
+# ------------------------------------------------
+# Save helper for base R graphics (for example rpart.plot trees)
+#   draw: a function that draws the plot
+#   Writes Figures/<name>.pdf and Figures/<name>.png
+# ------------------------------------------------
+save_book_base <- function(draw, name, width = "narrow", height = 2.4,
+                           dpi = 350) {
+  dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+  w <- if (is.character(width)) book_width[[width]] else width
+
+  base_par <- function() {
+    par(family = book_font, col = book_cols[["ink"]], mar = c(0.5, 0.5, 0.5, 0.5))
+  }
+
+  cairo_pdf(file.path(fig_dir, paste0(name, ".pdf")), width = w, height = height,
+            family = book_font)
+  base_par(); draw(); dev.off()
+
+  if (requireNamespace("ragg", quietly = TRUE)) {
+    ragg::agg_png(file.path(fig_dir, paste0(name, ".png")), width = w,
+                  height = height, units = "in", res = dpi, background = "white")
+  } else {
+    png(file.path(fig_dir, paste0(name, ".png")), width = w, height = height,
+        units = "in", res = dpi, type = "cairo", bg = "white")
+  }
+  base_par(); draw(); dev.off()
+
+  invisible(file.path(fig_dir, paste0(name, ".pdf")))
+}
