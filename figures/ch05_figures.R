@@ -16,6 +16,7 @@ library(tibble)
 library(ggplot2)
 library(patchwork)
 library(tidysynth)
+library(rdrobust)
 
 # Book figure style (local copy if present, otherwise from the repository)
 if (file.exists("_book_theme.R")) {
@@ -31,14 +32,72 @@ myData     <- as_tibble(myData_raw)
 
 
 ##################################################
+#  Regression discontinuity plots, restyled from rdplot():
+#  binned means and the fourth-order polynomial fit on each side
+##################################################
+
+rd_frame <- function(y, x, c = 0) {
+  rd <- rdplot(y = y, x = x, c = c, hide = TRUE)
+  bins <- rd$vars_bins %>%
+    transmute(x = rdplot_mean_x, y = rdplot_mean_y)
+  poly <- rd$vars_poly %>%
+    transmute(x = rdplot_x, y = rdplot_y) %>%
+    mutate(side = cumsum(c(FALSE, diff(x) <= 0)))
+  list(bins = bins, poly = poly)
+}
+
+rd_plot <- function(rd, x_lab, y_lab) {
+  ggplot() +
+    geom_vline(xintercept = 0, linetype = "dotted",
+               colour = book_cols[["mid"]], linewidth = book_lw[["thin"]]) +
+    geom_point(data = rd$bins, aes(x = x, y = y), shape = 21, size = 1.2,
+               stroke = 0.3, colour = book_cols[["ink"]], fill = book_cols[["sage"]]) +
+    geom_line(data = rd$poly, aes(x = x, y = y, group = side),
+              colour = book_cols[["navy"]], linewidth = book_lw[["main"]]) +
+    scale_x_continuous(labels = book_labels) +
+    labs(x = x_lab, y = y_lab) +
+    theme_book()
+}
+
+
+##################################################
+#  fig:ch05_rd_bitcoin  (Section 5.5.2)
+#  Bitcoin log price around the spot ETF launch
+##################################################
+
+event_date <- as.Date("2024-01-11")
+
+btc_rd <- myData %>%
+  filter(symbol == "BTC-USD") %>%
+  mutate(days = as.numeric(as.Date(date) - event_date)) %>%
+  filter(abs(days) <= 90)
+
+p <- rd_plot(rd_frame(btc_rd$log_price, btc_rd$days),
+             x_lab = "Days from 11 January 2024", y_lab = "Log price")
+save_book_fig(p, "ch05_rd_bitcoin", height = 2.4)
+
+
+##################################################
+#  fig:ch05_rd_senate  (Appendix)
+#  Incumbency advantage in US Senate elections
+##################################################
+
+data(rdrobust_RDsenate)
+senate <- as_tibble(rdrobust_RDsenate)
+
+p <- rd_plot(rd_frame(senate$vote, senate$margin),
+             x_lab = "Democratic margin of victory (points)",
+             y_lab = "Vote share, next election (%)")
+save_book_fig(p, "ch05_rd_senate", height = 2.4)
+
+
+##################################################
 #  fig:ch05_synthetic_bitcoin  (Section 5.7.2)
 #  (a) Actual and synthetic Bitcoin
 #  (b) Gaps for Bitcoin and for the placebo runs on each donor
 ##################################################
 
-# Spot Bitcoin ETF approval, as in Section 5.4
-event_date <- as.Date("2024-01-11")
-
+# Spot Bitcoin ETF approval, as in Section 5.4 (event_date defined above)
 # Data and model exactly as in Section 5.7.2
 spy_dates <- myData %>% filter(symbol == "SPY") %>% pull(date)
 
